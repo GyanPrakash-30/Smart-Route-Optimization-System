@@ -1,23 +1,28 @@
 package Frontend.dashboard;
 
 import Backend.DBConnection;
+import Backend.RouteOptimizer;
+import Backend.GraphData;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.sql.*;
+import java.util.*;
+import java.util.List;
+
 
 public class DeliveryPerson extends JFrame implements ActionListener
 {
     JPanel left, right;
     private final String userEmail;
     String name;
-    JLabel l1,l2,l3,l4,l5,l6;
-    JTextField t1;
+    JLabel l1,l2,l3,l4,l5,l6,l7;
+    JTextField t1,t2;
     JComboBox<String> c1;
     JTextArea ta1,ta2;
     JScrollPane sp1;
-    JButton b1;
+    JButton b1,b2;
 
     public void fetchUserDetails()
     {
@@ -114,12 +119,20 @@ public class DeliveryPerson extends JFrame implements ActionListener
         right.add(l4);
 
         //ComboBox for Adding Locations - Locations come from Database
-        c1=new JComboBox<>(new String[]{"----- Select Locations -----","ISBT","Rajpur Road","Prem Nagar","Clock Tower","Ballupur"});
+        List<String> locations = GraphData.getAllLocationsFromDB();
+        c1 = new JComboBox<>();
+        c1.addItem("----- Select Locations -----");
+
+        for(String loc : locations)
+        {
+            c1.addItem(loc);
+        }
         c1.setBackground(Color.WHITE);
         c1.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
         c1.setForeground(Color.BLACK);
         c1.setFont(new Font("Arial",Font.BOLD,12));
         c1.setBounds(250,140,170,30);
+        c1.addActionListener(this);
         right.add(c1);
 
         //Selected Locations Label
@@ -130,7 +143,7 @@ public class DeliveryPerson extends JFrame implements ActionListener
 
         //TextArea for selected Items
         ta1=new JTextArea();
-        ta1.setEditable(false);
+        //ta1.setEditable(false);
         ta1.setBounds(250,210,200,100);
         ta1.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
         ta1.setLineWrap(true);
@@ -146,9 +159,6 @@ public class DeliveryPerson extends JFrame implements ActionListener
         sp1.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
         right.add(sp1);
 
-        //Adding Listener for ComboBox
-        c1.addActionListener(this);
-
         //Button b1 for getting Shortest path
         b1=new JButton("Generate Shortest Path");
         b1.setForeground(Color.WHITE);
@@ -157,7 +167,18 @@ public class DeliveryPerson extends JFrame implements ActionListener
         b1.setFont(new Font("Arial", Font.PLAIN,16));
         b1.setFocusPainted(false);
         b1.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
+        b1.addActionListener(this);
         right.add(b1);
+
+        //Button b2 as Clear button for textArea
+        b2 = new JButton("Clear");
+        b2.setBounds(470,210,80,30);
+        b2.setBackground(Color.RED);
+        b2.setForeground(Color.WHITE);
+        b2.setFont(new Font("Arial", Font.PLAIN, 14 ));
+        b2.setFocusPainted(false);
+        b2.addActionListener(this);
+        right.add(b2);
 
         //Shortest Path Label
         l6=new JLabel("Shortest Path: ");
@@ -175,25 +196,61 @@ public class DeliveryPerson extends JFrame implements ActionListener
         ta2.setFont(new Font("Arial", Font.PLAIN, 14));
         right.add(ta2);
 
+        //Total Distance Label
+        l7 = new JLabel("Total Distance");
+        l7.setBounds(50,500,200,40);
+        l7.setFont(new Font("Arial", Font.BOLD, 20));
+        right.add(l7);
+
+        //t2 as Tea=xtField for total distance
+        t2 = new JTextField();
+        t2.setBounds(250,500,150,30);
+        t2.setEditable(false);
+        t2.setFont(new Font("Arial", Font.BOLD, 14));
+        t2.setBackground(Color.LIGHT_GRAY);
+        t2.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
+        right.add(t2);
     }
 
     public void actionPerformed(ActionEvent ae)
     {
+        Object source = ae.getSource();
         //Actions for selecting items from ComboBox into TextArea
-        if(ae.getSource()==c1)
+        if(source == c1)
         {
-            String s="";
-            s=(String)c1.getSelectedItem();
+            String s = (String)c1.getSelectedItem();
             if(!s.equals("----- Select Locations -----") && !ta1.getText().contains(s + "\n")) //For remove duplicacy of locations selected in text area
             {
-                ta1.append(s+"\n");
+                ta1.append(s + "\n");
             }
 
         }
+        else if (source == b2)
+        {
+               ta1.setText("");
+        }
+        else if(source == b1)
+        {
+            String start = t1.getText();
+            String[] lines = ta1.getText().split("\n");
+            List<String> stops = new ArrayList<>();
+
+            for(String line : lines)
+            {
+                if(!line.trim().isEmpty())
+                {
+                    stops.add(line.trim());
+                }
+            }
+            List<String> route = RouteOptimizer.getOptimizedRoute(start,stops);
+            int distance = RouteOptimizer.getPathDistance(route);
+            ta2.setText(String.join(" -> ",route));
+            t2.setText(distance + " Km ");
+        }
     }
 
-    public static void main(String[] args)
-    {
-        new DeliveryPerson("priyanshi@gmail.com");
-    }
+//    public static void main(String[] args)
+//    {
+//        new DeliveryPerson("gyan@gmail.com");
+//    }
 }

@@ -1,5 +1,8 @@
 package Frontend.auth;
 
+
+import Backend.UserDAO;
+import Backend.model.User;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -10,6 +13,7 @@ public class SignupPage extends JFrame implements ActionListener
     JPanel signup;
     BackgroundPanel full;
     JLabel l1,l2,l3,l4,l5,l6;
+//    JLabel emailErr, nameErr, passErr;
     JTextField t1,t2;
     JButton b1,b2;
     JPasswordField p1;
@@ -100,7 +104,6 @@ public class SignupPage extends JFrame implements ActionListener
         b2.setBounds(230,435,120,25);
 
         //Adding all component
-
         signup.add(l1);signup.add(l2);signup.add(l3);signup.add(t1);signup.add(l4);
         signup.add(t2);signup.add(l5);signup.add(p1);signup.add(b1);signup.add(l6);
         signup.add(b2);
@@ -116,13 +119,59 @@ public class SignupPage extends JFrame implements ActionListener
     }
     public void actionPerformed(ActionEvent ae)
     {
-        if (ae.getSource()==b2){
+        if(ae.getSource() == b1)
+        {
+            //Get Data for signup TextFields
+            String email = t1.getText();
+            String name = t2.getText();
+            String pass = String.valueOf(p1.getPassword()).trim();
+
+//            boolean isValid = true;
+//            //Email Validation
+//            if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"))
+//            {
+//                JOptionPane.showMessageDialog(this,"Invalid email format");
+//                isValid = false;
+//            }
+//
+//            // Name Validation
+//            if (!name.matches("^[A-Za-z ]+$"))
+//            {
+//                JOptionPane.showMessageDialog(this,"Name must contain only letters");
+//                isValid = false;
+//            }
+//
+//            // Password Validation
+//            if (pass.length() < 6)
+//            {
+//                JOptionPane.showMessageDialog(this,"Password must be at least 6 characters");
+//                isValid = false;
+//            }
+//
+//            //
+//            if(isValid)
+            {
+                //Initialize  user.java Constructor to pass data and store in new User.java class variable
+                User u = new User(email, name, pass);
+
+                //Redirect to UserDAO to insert data in DataBase
+                if (UserDAO.registerUser(u))
+                {
+                    //if data successful inserted in database show this Dialog box
+                    JOptionPane.showMessageDialog(this, "Sign Up Successful");
+                    setVisible(false);// for Signup page
+                    new LoginPage();
+                }
+                else
+                {
+                    JOptionPane.showMessageDialog(this, "Sigh Up Failed. Please Try again !");
+                }
+            }
+        }
+        else if (ae.getSource() == b2)
+        {
             setVisible(false);
             new LoginPage();
-        }
-        else
-        {
-            setVisible(true);
         }
     }
 

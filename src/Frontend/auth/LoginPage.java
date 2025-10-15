@@ -5,6 +5,8 @@ import Frontend.dashboard.AdminPage;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import Backend.UserDAO;
+import Frontend.dashboard.DeliveryPerson;
 
 public class LoginPage extends JFrame implements ActionListener
 {
@@ -88,6 +90,7 @@ public class LoginPage extends JFrame implements ActionListener
         login.add(t1);
         login.add(l3);login.add(p1);
         login.add(b1);login.add(l4);login.add(b2);
+        b1.addActionListener(this);
         b2.addActionListener(this);
         full.add(login);
         add(full);
@@ -99,10 +102,31 @@ public class LoginPage extends JFrame implements ActionListener
 
     public void actionPerformed(ActionEvent ae)
     {
-        if (ae.getSource()==b2){
+       if(ae.getSource() == b1)
+       {
+           //Fetch values of Login Email and Password
+           String email = t1.getText();
+           String pass = String.valueOf(p1.getPassword());
+
+           //Validate values From DataBase to Login
+           if(UserDAO.validateLogin(email,pass))
+           {
+               //If Exits,Open Delivery Page
+               JOptionPane.showMessageDialog(this,"Login Successful.");
+               setVisible(false);
+               new DeliveryPerson(email);
+           }
+           else
+           {
+               //Invalid Username and Password
+               JOptionPane.showMessageDialog(this,"Invalid Credentials. Please try again!");
+           }
+       }
+        else if (ae.getSource()==b2){
             setVisible(false);
             new SignupPage();
         }
+
         else if((t1.getText().equals("admin123@gmail.com")) && (String.valueOf(p1.getPassword()).equals("Admin123")))
         {
             setVisible(false);
